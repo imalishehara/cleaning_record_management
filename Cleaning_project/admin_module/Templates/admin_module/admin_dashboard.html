@@ -1,0 +1,26 @@
+{% extends 'user_management/base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<h2>Admin Dashboard</h2>
+
+<div class="dashboard-grid">
+    <a href="{% url 'admin_module:create_structure' %}" class="dashboard-card">
+        Create Structure
+    </a>
+    <a href="{% url 'admin_module:create_schedule' %}" class="dashboard-card">
+        Create Schedule
+    </a>
+    <a href="{% url 'admin_module:assign_ma' %}" class="dashboard-card">
+        Assign MA
+    </a>
+    <a href="{% url 'admin_module:view_summary' %}" class="dashboard-card">
+        View Summary
+    </a>
+    <a href="{% url 'admin_module:create_ma' %}" class="dashboard-card">
+        Add Management Assistant
+    </a>
+</div>
+
+
+{% endblock %}

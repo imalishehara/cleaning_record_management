@@ -1,0 +1,82 @@
+{% extends 'user_management/base.html' %}
+{% block title %}Create Schedule{% endblock %}
+
+{% block content %}
+<h2>Create Schedule</h2>
+<form method="POST">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label>Select Division</label>
+        <select name="division_id" class="form-select" required>
+            {% for division in divisions %}
+            <option value="{{ division.id }}">{{ division.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <table class="table table-bordered mt-3" id="schedule-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Frequency</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Initial rows will be added dynamically -->
+        </tbody>
+    </table>
+    <br>
+
+    <button type="button" class="btn btn-primary mb-3 me-2" onclick="addComponentRow()">+ Add Component</button>
+    <button type="button" class="btn btn-secondary mb-3 me-2" onclick="addActivityRow()">+ Add Activity</button>
+    <button class="btn btn-success mb-3">Save Schedule</button>
+
+</form>
+
+<script>
+let componentCount = 0;
+let activityCount = 0;
+
+// Add Component row (single input, no frequency/action)
+function addComponentRow() {
+    const table = document.getElementById('schedule-table').getElementsByTagName('tbody')[0];
+    const row = table.insertRow();
+    row.className = 'table-primary'; // visually distinguish component
+    row.innerHTML = `
+        <td colspan="2">
+            <input type="text" name="component_${componentCount++}" class="form-control" placeholder="Component Name" required>
+        </td>
+        <td style="text-align:center; cursor:pointer; color:red; font-weight:bold;" title="Remove component" onclick="this.closest('tr').remove()">✖</td>
+    `;
+}
+
+// Add Activity row (with frequency checkboxes and remove button)
+function addActivityRow() {
+    const table = document.getElementById('schedule-table').getElementsByTagName('tbody')[0];
+    const row = table.insertRow();
+    const rowIndex = activityCount++;
+
+   row.innerHTML = `
+    <td><input type="text" name="activity_${rowIndex}" class="form-control" placeholder="Activity Name" required></td>
+    <td>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="daily_${rowIndex}" value="1" id="daily_${rowIndex}">
+            <label class="form-check-label" for="daily_${rowIndex}">Daily</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="weekly_${rowIndex}" value="1" id="weekly_${rowIndex}">
+            <label class="form-check-label" for="weekly_${rowIndex}">Weekly</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="monthly_${rowIndex}" value="1" id="monthly_${rowIndex}">
+            <label class="form-check-label" for="monthly_${rowIndex}">Monthly</label>
+        </div>
+    </td>
+    <td><button type="button" class="btn btn-danger btn-sm" onclick="this.closest('tr').remove()">Remove</button></td>
+`;
+
+}
+</script>
+
+{% endblock %}

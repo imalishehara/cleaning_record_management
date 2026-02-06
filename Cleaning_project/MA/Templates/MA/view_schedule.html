@@ -1,0 +1,195 @@
+{% extends 'user_management/base.html' %}
+{% load custom_tags %}
+
+{% block title %}Division Schedule Summary{% endblock %}
+
+{% block content %}
+<h2 class="mb-4 text-center">Building-wise Division Schedule Summary</h2>
+
+<div class="mb-3">
+    <strong>Division Schedule:</strong>
+    {% for division in assigned_divisions %}
+        {{ division.name }}{% if not forloop.last %}, {% endif %}
+    {% endfor %}
+</div>
+
+<form method="POST" id="scheduleForm">
+    {% csrf_token %}
+    <div class="table-responsive" style="max-width:100%; overflow-x:auto; border:1px solid #ccc; border-radius:8px;">
+        <table class="table table-bordered table-striped text-center align-middle mb-0" style="min-width:1500px;">
+            <thead class="table-primary">
+                <tr>
+                    <th rowspan="2">Item No</th>
+                    <th rowspan="2">Activity</th>
+                    <th rowspan="2">Frequency</th>
+                    {% for w in weeks %}
+                        <th colspan="{{ week_days|length }}">Week {{ w }}</th>
+                    {% endfor %}
+                    <th rowspan="2">Total Days</th>
+                    <th rowspan="2">Quality</th>
+                </tr>
+                <tr>
+                    {% for w in weeks %}
+                        {% for d in week_days %}
+                            <th>{{ d }}</th>
+                        {% endfor %}
+                    {% endfor %}
+                </tr>
+            </thead>
+
+            <tbody id="scheduleBody">
+                {% for schedule in schedules %}
+                    {% if schedule.is_component %}
+                        <!-- Component / Parent Row -->
+                        <tr class="parent-row component-row">
+                            <td>{{ forloop.counter }}</td>
+                            <td><strong>{{ schedule.activity_name }}</strong></td>
+                            <td>{{ schedule.frequency_display }}</td>
+                            {% for w in weeks %}
+                                <td colspan="{{ week_days|length }}">&nbsp;</td>
+                            {% endfor %}
+                            <td class="total-days-cell">0</td>
+                            <td class="quality-cell">
+                                <input type="text"
+                                       value="{{ schedule.quality|default:'' }}"
+                                       class="form-control form-control-sm"
+                                       readonly>
+                            </td>
+                        </tr>
+
+                        <!-- Child Activities -->
+                        {% for activity in schedule.children_list %}
+                            <tr class="activity-row">
+                                <td></td>
+                                <td style="padding-left:20px;">{{ activity.activity_name }}</td>
+                                <td>{{ activity.frequency_display }}</td>
+
+                                {% for w in weeks %}
+                                    {% with week_num=w %}
+                                        {% if activity.daily %}
+                                            {% for d in week_days %}
+                                                <td>
+                                                    <input type="checkbox"
+                                                           name="days_{{ activity.id }}_week_{{ week_num }}_{{ d }}"
+                                                           value="{{ d }}"
+                                                           {% if d in activity.marked_days_by_week|dict_get:week_num %}checked{% endif %}>
+                                                </td>
+                                            {% endfor %}
+                                        {% elif activity.weekly %}
+                                            <td colspan="{{ week_days|length }}">
+                                                <input type="checkbox"
+                                                       name="days_{{ activity.id }}_week_{{ week_num }}"
+                                                       value="Week"
+                                                       {% if "Week" in activity.marked_days_by_week|dict_get:week_num %}checked{% endif %}>
+                                            </td>
+                                        {% elif activity.monthly %}
+                                            {% if forloop.first %}
+                                                <td colspan="{{ week_days|length }}">
+                                                    <input type="checkbox"
+                                                           name="days_{{ activity.id }}_week_{{ week_num }}"
+                                                           value="Month"
+                                                           {% if "Month" in activity.marked_days_by_week|dict_get:week_num %}checked{% endif %}>
+                                                </td>
+                                            {% else %}
+                                                <td colspan="{{ week_days|length }}">&nbsp;</td>
+                                            {% endif %}
+                                        {% endif %}
+                                    {% endwith %}
+                                {% endfor %}
+
+                                <td class="total-days-cell">{{ activity.total_marked_days|default:"0" }}</td>
+                                <td class="quality-cell">
+                                    <input type="text"
+                                           name="quality_{{ activity.id }}"
+                                           value="{{ activity.quality|default:'' }}"
+                                           class="form-control form-control-sm"
+                                           placeholder="Enter quality">
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="text-center mt-3">
+        <button type="submit" class="btn btn-primary">Save & Publish Schedule</button>
+    </div>
+</form>
+
+<script>
+const weekDays = {{ week_days|safe }};
+
+// Load saved marks from localStorage
+function loadSavedMarks() {
+    const saved = JSON.parse(localStorage.getItem('markedSchedules') || '{}');
+    document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        const key = cb.name;
+        cb.checked = saved[key] || cb.checked;
+    });
+}
+
+// Save current marks to localStorage
+function saveMarks() {
+    const marks = {};
+    document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        marks[cb.name] = cb.checked;
+    });
+    localStorage.setItem('markedSchedules', JSON.stringify(marks));
+}
+
+// Update only total days
+function updateTotals() {
+    document.querySelectorAll('.activity-row').forEach(row => {
+        let total = 0;
+        row.querySelectorAll('input[type="checkbox"]').forEach(cb => { if(cb.checked) total++; });
+        row.querySelector('.total-days-cell').textContent = total;
+    });
+
+    document.querySelectorAll('.parent-row').forEach(parentRow => {
+        let sum = 0;
+        let sibling = parentRow.nextElementSibling;
+        while (sibling && sibling.classList.contains('activity-row')) {
+            sum += parseInt(sibling.querySelector('.total-days-cell').textContent) || 0;
+            sibling = sibling.nextElementSibling;
+        }
+        parentRow.querySelector('.total-days-cell').textContent = sum;
+    });
+}
+
+// Event listeners
+document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', () => {
+        saveMarks();
+        updateTotals();
+    });
+});
+
+// Initial load
+loadSavedMarks();
+updateTotals();
+</script>
+
+<style>
+table.table-bordered td, table.table-bordered th {
+    border:1px solid #dee2e6 !important;
+}
+td, th { vertical-align: middle !important; }
+td:empty { background-color:#f1f1f1; }
+
+.component-row {
+    background-color:#d3d3d3;
+    font-weight:bold;
+}
+.component-row .total-days-cell,
+.component-row .quality-cell {
+    background-color:#d3d3d3;
+}
+.quality-value {
+    display:inline-block;
+    min-width:90px;
+    font-weight:600;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'user_management/base.html' %}
+{% block title %}Building Summary{% endblock %}
+
+{% block content %}
+<h2>Building-wise Division Schedule Summary</h2>
+
+{% for building_data in summary_data %}
+<h4>{{ building_data.building }}</h4>
+<div class="table-responsive" style="overflow-x:auto;">
+    <table class="table table-bordered table-striped text-center align-middle">
+        <thead>
+            <tr>
+                <th rowspan="2">Item No</th>
+                <th rowspan="2">Activity</th>
+                <th rowspan="2">Frequency</th>
+                {% for division in building_data.divisions %}
+                    <th colspan="2">{{ division.name }}</th>
+                {% endfor %}
+                <th colspan="2">Average Total</th>
+            </tr>
+            <tr>
+                {% for division in building_data.divisions %}
+                    <th>Total Days</th>
+                    <th>Quality</th>
+                {% endfor %}
+                <th>Total Days</th>
+                <th>Quality</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for activity in building_data.activities %}
+            <tr>
+                <td>{{ activity.item_no }}</td>
+                <td>{{ activity.activity_name }}</td>
+                <td>{{ activity.frequency }}</td>
+
+                {% for div_data in activity.divisions %}
+                    <td>{{ div_data.total_days }}</td>
+                    <!-- Display division-wise quality -->
+                    <td>
+                        {% if div_data.quality != '-' %}
+                            {{ div_data.quality }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                {% endfor %}
+
+                <!-- Display average totals -->
+                <td><strong>{{ activity.total_days_average }}</strong></td>
+                <td><strong>{{ activity.total_quality_average }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endfor %}
+{% endblock %}

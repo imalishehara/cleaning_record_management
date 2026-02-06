@@ -1,0 +1,36 @@
+{% extends 'user_management/base.html' %}
+
+{% block title %}Assign MA{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <h2>Assign MA to Divisions</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <label>Select Division:</label>
+        <select name="division_id" required>
+            {% for division in divisions %}
+                <option value="{{ division.id }}">{{ division.name }} ({{ division.building.name }})</option>
+            {% endfor %}
+        </select>
+
+        <label>Select MA:</label>
+        <select name="ma_id" required>
+            {% for ma in mas %}
+                <option value="{{ ma.id }}">{{ ma.username }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="btn btn-primary">Assign</button>
+    </form>
+</div>
+
+<div class="form-card">
+    <h3>Division Assignments</h3>
+    <ul>
+        {% for division in divisions %}
+            <li>{{ division.name }} - Assigned MA: {% if division.ma %}{{ division.ma.username }}{% else %}None{% endif %}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

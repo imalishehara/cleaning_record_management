@@ -1,0 +1,82 @@
+{% extends 'user_management/base.html' %}
+
+{% block title %}Create Structure{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <h2>Create Zones, Buildings, Divisions</h2>
+
+    <!-- Add or Delete Zone -->
+    <h3>Manage Zones</h3>
+    <form method="POST" action="{% url 'admin_module:create_structure' %}" style="display: inline-block;">
+        {% csrf_token %}
+        <input type="text" name="zone" placeholder="Zone Name" required>
+        <button type="submit" name="action" value="add_zone" class="btn btn-primary">Add Zone</button>
+    </form>
+
+    <form method="POST" action="{% url 'admin_module:delete_zone' %}" style="display: inline-block;">
+        {% csrf_token %}
+        <select name="zone_id" required>
+            <option value="">Select Zone</option>
+            {% for zone in zones %}
+                <option value="{{ zone.id }}">{{ zone.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-danger" onclick="return confirm('Delete selected zone?');">Delete Zone</button>
+    </form>
+
+    <hr>
+
+    <!-- Add or Delete Building -->
+    <h3>Manage Buildings</h3>
+    <form method="POST" action="{% url 'admin_module:create_structure' %}" style="display: inline-block;">
+        {% csrf_token %}
+        <select name="zone_id" required>
+            <option value="">Select Zone</option>
+            {% for zone in zones %}
+                <option value="{{ zone.id }}">{{ zone.name }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="building" placeholder="Building Name" required>
+        <button type="submit" name="action" value="add_building" class="btn btn-primary">Add Building</button>
+    </form>
+
+    <form method="POST" action="{% url 'admin_module:delete_building' %}" style="display: inline-block;">
+        {% csrf_token %}
+        <select name="building_id" required>
+            <option value="">Select Building</option>
+            {% for building in buildings %}
+                <option value="{{ building.id }}">{{ building.name }} ({{ building.zone.name }})</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-danger" onclick="return confirm('Delete selected building?');">Delete Building</button>
+    </form>
+
+    <hr>
+
+    <!-- Add or Delete Division -->
+    <h3>Manage Divisions</h3>
+    <form method="POST" action="{% url 'admin_module:create_structure' %}" style="display: inline-block;">
+        {% csrf_token %}
+        <select name="building_id" required>
+            <option value="">Select Building</option>
+            {% for building in buildings %}
+                <option value="{{ building.id }}">{{ building.name }} ({{ building.zone.name }})</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="division" placeholder="Division Name" required>
+        <button type="submit" name="action" value="add_division" class="btn btn-primary">Add Division</button>
+    </form>
+
+    <form method="POST" action="{% url 'admin_module:delete_division' %}" style="display: inline-block;">
+        {% csrf_token %}
+        <select name="division_id" required>
+            <option value="">Select Division</option>
+            {% for division in divisions %}
+                <option value="{{ division.id }}">{{ division.name }} - {{ division.building.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-danger" onclick="return confirm('Delete selected division?');">Delete Division</button>
+    </form>
+</div>
+{% endblock %}

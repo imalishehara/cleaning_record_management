@@ -1,0 +1,16 @@
+{% extends 'user_management/base.html' %}
+{% block title %}Select Building{% endblock %}
+
+{% block content %}
+<h2 class="text-center my-4">Select a Building</h2>
+
+<div class="dashboard-grid">
+    {% for building in buildings %}
+    <a href="{% url 'admin_module:building_summary' building.id %}" class="dashboard-card text-decoration-none">
+        <i class="bi bi-building"></i>
+        <h5>{{ building.name }}</h5>
+        <p class="card-zone">Zone: {{ building.zone.name }}</p>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

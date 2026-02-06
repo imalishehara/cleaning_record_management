@@ -1,0 +1,24 @@
+<nav>
+    <div class="nav-logo">
+        USJP Cleaning
+    </div>
+
+    <div class="nav-links">
+        <!-- Home link -->
+        {% if user.is_authenticated %}
+            {% if user.is_superuser %}
+                <a href="{% url 'admin:index' %}">Home</a> <!-- Django default admin -->
+            {% elif user.role == 'admin' %}
+                <a href="{% url 'admin_module:dashboard' %}">Home</a>
+            {% elif user.role == 'ma' %}
+                <a href="{% url 'MA:dashboard' %}">Home</a>
+            {% endif %}
+
+            <!-- Logout link only when logged in -->
+            <a href="{% url 'user_management:logout' %}">Logout</a>
+        {% else %}
+            <!-- Login link only when not logged in -->
+            <a href="{% url 'user_management:login' %}">Login</a>
+        {% endif %}
+    </div>
+</nav>
